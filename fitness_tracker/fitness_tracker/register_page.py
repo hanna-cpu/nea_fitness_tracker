@@ -4,6 +4,8 @@ import reflex as rx
 
 from .register_state import RegisterState
 
+# the register funion is called from fitness_tracker.py file when user clicks on register link in login page. it renders the register page.
+# we collect data from user and call the backend method handle_register from register_state.py file when user clicks on register button.
 
 def register() -> rx.Component:
     return rx.center(

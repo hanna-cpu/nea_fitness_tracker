@@ -1,15 +1,14 @@
-"""Shared nav bar shown at the top of every logged-in page.
+"""Shared navigation bar shown at the top of every logged-in page.
 
-Not a page itself, so there's no matching nav_bar_state.py - it only reads
-from and calls into the shared app_state.State (logout, name,
-notifications), since navigation and notifications are the same everywhere.
+Not a page itself, so there's no matching nav_bar_state.py - it only reads from and calls into the 
+shared app_state.State (logout, name, notifications), since navigation and notifications are the same everywhere.
 """
 
 import reflex as rx
 
 from .app_state import State
 
-# (label shown to the user, URL it links to, lucide icon name)
+# Links on navigation bar
 NAV_LINKS = [
     ("Home", "/home", "house"),
     ("Account Settings", "/account-settings", "settings"),

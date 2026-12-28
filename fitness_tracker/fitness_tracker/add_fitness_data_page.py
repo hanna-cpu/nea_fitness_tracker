@@ -1,5 +1,5 @@
-"""Frontend for the Add Fitness Data page: four buttons (Workout/Weight/
-Calories/Steps), each opening its own pop-up dialog with a small form.
+"""Frontend for the Add Fitness Data page: four buttons (Workout/Weight/Calories/Steps), 
+each opening its own pop-up dialog with a small form.
 Backend logic lives in add_fitness_data_state.py.
 """
 
@@ -95,8 +95,7 @@ def add_fitness_data() -> rx.Component:
                     size="3",
                     color="gray",
                 ),
-                # Four calls to _data_dialog, one per category - each wires
-                # up its own icon, fields, and save function from the state.
+                # Four calls to _data_dialog, one per category - each wires up its own icon, fields, and save function from the state.
                 rx.grid(
                     _data_dialog(
                         "dumbbell",

@@ -10,10 +10,8 @@ from .nav_bar import nav_bar
 
 
 def _section(icon: str, title: str, headers: list[str], rows: rx.Var, row_keys: list[str]) -> rx.Component:
-    """One history table: a heading, then a table whose columns are given
-    by `headers` and whose cells are pulled from each row dict using
-    `row_keys` (e.g. row_keys=["date", "steps"] reads row["date"], row["steps"]).
-    """
+    # for each of the four categories, builds a heading with an icon, then a table with the given headers and rows.
+
     return rx.vstack(
         rx.hstack(
             rx.icon(icon, size=20, color="var(--violet-9)"),
@@ -26,7 +24,6 @@ def _section(icon: str, title: str, headers: list[str], rows: rx.Var, row_keys: 
                 rx.table.row(*[rx.table.column_header_cell(h) for h in headers]),
             ),
             rx.table.body(
-                # rx.foreach builds one table row per item in the `rows` list,
                 # using the lambda to turn each dict into table cells.
                 rx.foreach(
                     rows,

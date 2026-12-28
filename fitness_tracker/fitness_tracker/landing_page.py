@@ -1,18 +1,18 @@
-"""The very first page a visitor sees, at "/". Just a short blurb about the
-app plus Login/Register buttons - no data to load, so there's no matching
-landing_state.py.
+"""The very first page a visitor sees, at "/". Just a short blurb about the app plus Login/Register buttons 
+ no data to load, so there's no  landing_state.py.
 """
+
 
 import reflex as rx
 
+#the name of function is landing , thats the one we called from main fitness_tracker add pages method. 
 
 def landing() -> rx.Component:
     return rx.center(
         rx.vstack(
             rx.heading("Fitness Tracker", size="9", color_scheme="violet"),
             rx.text(
-                "Log workouts, weight, calories and steps in one place. "
-                "Set goals, track your progress, and stay on top of your fitness.",
+                "Log workouts, weight, calories and steps in one place. Set goals, track your progress, and stay on top of your fitness.",
                 size="4",
                 color="gray",
                 text_align="center",
@@ -33,8 +33,7 @@ def landing() -> rx.Component:
             spacing="6",
             align="center",
         ),
-        height="100vh",  # fill the whole browser window height
+        height="100vh",  
         padding="2em",
-        # A soft blue-to-purple gradient background instead of plain white/black.
         background="linear-gradient(135deg, var(--blue-3), var(--purple-3))",
     )

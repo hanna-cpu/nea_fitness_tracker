@@ -21,7 +21,9 @@ from . import db
 
 
 class State(rx.State):
-    # 0 means "nobody is logged in" - checked as user_id > 0 wherever it matters.
+    # 0 means "nobody is logged in" - checked as user_id > 0 means "someone is logged in". 
+    # This is used to show/hide the Login/Register buttons vs. the Logout button in the nav bar.   
+
     user_id: int = 0
     name: str = ""
     # Unread notifications for the bell icon in the nav bar, e.g.

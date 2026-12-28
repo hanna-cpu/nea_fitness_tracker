@@ -1,12 +1,10 @@
-"""Database access layer for the Fitness Tracker app.
+"""Database functions for the Fitness Tracker app.
 
-This module is the only place in the app that talks to SQLite directly.
-Every *_state.py file calls into these functions instead of writing raw SQL
-itself - that keeps all the database logic in one place and makes it easier
-to test and change later (e.g. swapping SQLite for another database).
+This filee is the only place in the app that talks to SQLite directly.
+Every _state.py file calls into these functions instead of writing raw SQLitself 
+that keeps all the database logic in one place and makes it easier
 
-It isn't a "page" or a "state" - it's a plain shared utility module that
-both frontend pages' state classes import and call into.
+It isn't a "page" or a "state" - it's a plain shared methods that both frontend pages' state classes import and call into.
 """
 
 import hashlib
@@ -29,12 +27,8 @@ class InvalidCredentialsError(Exception):
 
 
 def get_connection() -> sqlite3.Connection:
-    """Open a new connection to the database.
+    # Open a new connection to the database.
 
-    A fresh connection is opened and closed for every function below rather
-    than keeping one connection open for the whole app - simpler to reason
-    about, and fine for a small single-user-at-a-time app like this.
-    """
     conn = sqlite3.connect(DB_PATH)
     conn.execute("PRAGMA foreign_keys = ON")  # SQLite ignores foreign keys unless told to enforce them
     conn.row_factory = sqlite3.Row  # lets us read columns by name, e.g. row["email"]
@@ -42,9 +36,8 @@ def get_connection() -> sqlite3.Connection:
 
 
 def _hash_password(password: str, salt: bytes | None = None) -> str:
-    """Turn a plain-text password into a salted hash that's safe to store.
-
-    Passwords must never be stored in plain text. Instead, a random salt is generated and the password is hashed with it
+    """Turn a plain-text password into a  hash that's safe to store.
+    Passwords must never be stored in plain text, the password is hashed 
     """
     salt = salt or os.urandom(16)
     digest = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt, 100_000)
@@ -52,10 +45,9 @@ def _hash_password(password: str, salt: bytes | None = None) -> str:
 
 
 def _verify_password(password: str, stored: str) -> bool:
-    """Check a login attempt's password against the stored "salt$hash" value."""
+    """Check a login attempt's password against the stored hash value."""
     salt_hex, _, _ = stored.partition("$")
-    # Re-hash the attempted password with the SAME salt that was used originally,
-    # then compare the two hashes. Hashing is one-way, so this is the only way
+    # Re-hash the attempted password  then compare the two hashes. Hashing is one-way, so this is the only way
     # to check a password without ever storing/decrypting the real one.
     return _hash_password(password, bytes.fromhex(salt_hex)) == stored
 
@@ -69,7 +61,6 @@ def create_user(
     height_cm: float | None = None,
 ) -> int:
     """Insert a new row into the User table (used by the Register page).
-
     Returns the new user's auto-generated user_id so the caller can log the
     user straight in after registering.
     """
@@ -94,10 +85,7 @@ def create_user(
 
 def authenticate_user(email: str, password: str) -> sqlite3.Row:
     """Check an email/password pair and return the matching User row.
-
-    Raises InvalidCredentialsError if the email doesn't exist or the
-    password is wrong - deliberately the same error either way, so a failed
-    login attempt can't be used to guess which emails are registered.
+    Raises InvalidCredentialsError if the email doesn't exist or the password is wrong 
     """
     conn = get_connection()
     try:
@@ -141,16 +129,15 @@ def update_user(
         )
         conn.commit()
     except sqlite3.IntegrityError as e:
-        # Email has a UNIQUE constraint too, so this fires if it now clashes
-        # with someone else's email.
+        # Email has a UNIQUE constraint too, so this fires if it now clashes with someone else's email.
         raise DuplicateUserError("That email is already registered.") from e
     finally:
         conn.close()
 
 
 # --- Adding new fitness data (Add Fitness Data page) -----------------------
-# One simple "insert a new row" function per table. Each entry is its own
-# row rather than overwriting anything, so a full history builds up over time.
+# One simple "insert a new row" function per table. Each entry is its own row rather than overwriting anything, 
+# so a full history builds up over time.
 
 def add_workout_record(user_id: int, workout_type: str, duration_minutes: int, date: str) -> None:
     conn = get_connection()
@@ -163,7 +150,7 @@ def add_workout_record(user_id: int, workout_type: str, duration_minutes: int, d
     finally:
         conn.close()
 
-
+# Adding a new weight, calorie or step record is the same idea - just a different table and different columns.
 def add_weight_record(user_id: int, weight_kg: float, date: str) -> None:
     conn = get_connection()
     try:
@@ -175,7 +162,7 @@ def add_weight_record(user_id: int, weight_kg: float, date: str) -> None:
     finally:
         conn.close()
 
-
+# Adding a new calorie or step record is the same idea - just a different table and different columns.
 def add_calorie_record(
     user_id: int, calories_consumed: int | None, calories_burned: int | None, date: str
 ) -> None:
@@ -189,7 +176,7 @@ def add_calorie_record(
     finally:
         conn.close()
 
-
+# Adding a new step record is the same idea - just a different table and different columns.
 def add_step_record(user_id: int, step_count: int, date: str) -> None:
     conn = get_connection()
     try:
@@ -202,8 +189,10 @@ def add_step_record(user_id: int, step_count: int, date: str) -> None:
         conn.close()
 
 
+
 # --- Reading history (History page) ----------------------------------------
 # One "get everything for this user, newest first" function per table.
+# these methods return lists of sqlite3.Row objects, which can be indexed by column 
 
 def get_workout_history(user_id: int) -> list[sqlite3.Row]:
     conn = get_connection()
@@ -255,7 +244,7 @@ def get_step_history(user_id: int) -> list[sqlite3.Row]:
 
 # --- Goals (Fitness Goals page) ---------------------------------------------
 
-def upsert_goal(
+def add_goal(
     user_id: int,
     goal_type: str,
     target_value: float,
@@ -265,11 +254,10 @@ def upsert_goal(
 ) -> None:
     """Create or update a user's goal for one goal_type (steps/workout_duration/weight/calories).
 
-    Unlike the "add a record" functions above, goals aren't a history - a
-    user only has ONE current goal per type. The Goal table has a UNIQUE
-    constraint on (user_id, goal_type), so "INSERT ... ON CONFLICT DO UPDATE"
-    inserts a new goal the first time, and just updates the existing one
-    every time after that, instead of creating duplicate rows.
+    Unlike the "add a record" functions above, goals aren't a history - a user only has ONE current goal per type. 
+    The Goal table has a UNIQUE constraint on (user_id, goal_type), so "INSERT ... ON CONFLICT DO UPDATE"
+    inserts a new goal the first time, and just updates the existing one every time after that, instead of creating duplicate rows.
+    this is feature of sqlite
     """
     conn = get_connection()
     try:
@@ -316,6 +304,8 @@ def get_latest_weight(user_id: int) -> float | None:
 def get_progress_summary(user_id: int, today: str) -> dict:
     """Today's totals (steps walked, minutes worked out, calories burned) -
     used on the Home page to compare "today so far" against each goal.
+    I used the COALESCE function in the SQL so that if there are no rows for today it returns 0 instead of NULL.
+
     """
     conn = get_connection()
     try:
@@ -341,12 +331,7 @@ def get_progress_summary(user_id: int, today: str) -> dict:
 
 
 def _last_n_dates(days: int) -> list[str]:
-    """The last `days` calendar dates as ISO strings, oldest first, ending today.
-
-    e.g. _last_n_dates(3) on 2026-09-13 -> ["2026-09-11", "2026-09-12", "2026-09-13"]
-    Used to build the trend charts on the Home page so every day in the
-    range appears on the x-axis, even days with no data logged (those get
-    filled in with 0 further down).
+    """The last days calendar dates  oldest first, ending today.
     """
     from datetime import date, timedelta
 
@@ -355,11 +340,9 @@ def _last_n_dates(days: int) -> list[str]:
 
 
 def get_weight_series(user_id: int, limit: int = 14) -> list[sqlite3.Row]:
-    """Chronological (oldest -> newest) weight entries, for the weight trend chart."""
+    """oldest -> newest) weight entries, for the weight trend chart."""
     conn = get_connection()
     try:
-        # Fetch the most recent `limit` entries (newest first), then reverse
-        # them so the chart reads left-to-right in time order.
         rows = conn.execute(
             "SELECT date, weight_kg FROM WeightRecord WHERE user_id = ? "
             "ORDER BY date DESC, weight_id DESC LIMIT ?",
@@ -371,7 +354,7 @@ def get_weight_series(user_id: int, limit: int = 14) -> list[sqlite3.Row]:
 
 
 def get_daily_steps_series(user_id: int, days: int = 7) -> list[dict]:
-    """Total steps per day for the last `days` days, for the steps bar chart.
+    """Total steps per day for the last days days, for the steps bar chart.
 
     Days with no StepRecord logged still appear in the result with steps=0,
     so the chart doesn't just skip gaps in the data.
@@ -391,7 +374,7 @@ def get_daily_steps_series(user_id: int, days: int = 7) -> list[dict]:
 
 
 def get_daily_workout_minutes_series(user_id: int, days: int = 7) -> list[dict]:
-    """Total workout minutes per day for the last `days` days (same zero-filling idea)."""
+    """Total workout minutes per day for the last days """
     conn = get_connection()
     try:
         dates = _last_n_dates(days)
@@ -433,13 +416,10 @@ def get_daily_calories_series(user_id: int, days: int = 7) -> list[dict]:
 
 def has_logged_activity_today(user_id: int, today: str) -> bool:
     """True if the user has logged a workout, weight, calorie or step entry today.
-
-    Used to decide whether to nag them with an activity reminder.
+    Used to decide whether to alert them with an activity reminder.
     """
     conn = get_connection()
     try:
-        # EXISTS is faster than COUNT here since it can stop as soon as it finds
-        # one matching row in any of the four tables, instead of counting them all.
         row = conn.execute(
             """
             SELECT

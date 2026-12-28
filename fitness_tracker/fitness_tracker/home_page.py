@@ -1,5 +1,12 @@
 """Frontend for the Home page - the main dashboard shown after logging in.
 Backend logic (loading goals/chart data) lives in home_state.py.
+
+Thsi page as a home() functiom that is called from fitness_tracker.py file when user clicks on login button in login page. it renders the home page.
+there are other functions that are used to render the charts and notification banners in the home page. 
+these functions are called from home() function. they are _card, _notification_banner, _steps_card, _workout_card, _weight_card, _calories_card.
+each of them create the UI for a specific part of home page. 
+for example _steps_card() function creates the UI for steps chart in home page.        
+
 """
 
 import reflex as rx
@@ -28,7 +35,9 @@ def _card(*children: rx.Component, **props) -> rx.Component:
 
 
 def _notification_banner(notification: rx.Var) -> rx.Component:
-    """One dismissible amber banner for a single unread notification."""
+    """One dismissible amber banner for a single unread notification.
+    This is to show notifications like "You haven't logged any activity today" or "You haven't logged your weight in a while".
+    """
     return rx.hstack(
         rx.icon("bell", size=18, color="var(--amber-9)"),
         rx.text(notification["message"], size="3"),
@@ -50,8 +59,10 @@ def _notification_banner(notification: rx.Var) -> rx.Component:
 
 
 def _steps_card() -> rx.Component:
-    """Bar chart of steps walked per day (last 7 days), with a red dashed
-    line marking the daily goal.
+    """Bar chart of steps walked per day (last 7 days), with a red dashed line marking the daily goal.
+    we use reflex recharts library to create the bar chart. we pass the data to the bar chart from home_state.py file.
+    to load date we use the HomeState.steps_series variable which is a list of dictionaries with keys "date" and "steps".
+    
     """
     return _card(
         rx.hstack(
@@ -77,7 +88,11 @@ def _steps_card() -> rx.Component:
 
 
 def _workout_card() -> rx.Component:
-    """Bar chart of total workout minutes per day (last 7 days) vs the goal."""
+    """Bar chart of total workout minutes per day (last 7 days) vs the goal.
+    we use reflex recharts library to create the bar chart. we pass the data to the bar chart from home_state.py file.
+    to load date we use the HomeState.workout_series variable which is a list of dictionaries with keys "date" and "minutes".
+
+    """
     return _card(
         rx.hstack(
             rx.icon("dumbbell", size=22, color="var(--indigo-9)"),
@@ -100,7 +115,10 @@ def _workout_card() -> rx.Component:
 
 
 def _weight_card() -> rx.Component:
-    """Line chart of logged weight over time vs the target weight."""
+    """Line chart of logged weight over time vs the target weight.
+    we use reflex recharts library to create the line chart. we pass the data to the line chart from home_state.py file.
+    to load date we use the HomeState.weight_series variable which is a list of dictionaries with keys "date" and "weight".
+    """
     return _card(
         rx.hstack(
             rx.icon("scale", size=22, color="var(--violet-9)"),
@@ -123,7 +141,10 @@ def _weight_card() -> rx.Component:
 
 
 def _calories_card() -> rx.Component:
-    """Grouped bar chart comparing calories consumed vs burned, per day."""
+    """Grouped bar chart comparing calories consumed vs burned, per day.
+    we use reflex recharts library to create the bar chart. we pass the data to the bar chart from home_state.py file.
+    to load date we use the HomeState.calories_series variable which is a list of dictionaries with keys "date", "consumed" and "burned".
+    """
     return _card(
         rx.hstack(
             rx.icon("flame", size=22, color="var(--purple-9)"),
@@ -150,6 +171,9 @@ def _calories_card() -> rx.Component:
 
 def home() -> rx.Component:
     return rx.vstack(
+        # Here we build the navigation bar at the top of the page. this nav_bar() function is defined in nav_bar.py file.
+        #  it is called here to render the navigation bar in home page.  
+
         nav_bar(),
         rx.center(
             rx.vstack(
@@ -168,6 +192,7 @@ def home() -> rx.Component:
                     spacing="2",
                 ),
                 rx.grid(
+                    # Here we render the four cards that show the charts for steps, workout, weight and calories.
                     _steps_card(),
                     _workout_card(),
                     _weight_card(),

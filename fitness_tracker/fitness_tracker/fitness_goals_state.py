@@ -47,9 +47,8 @@ class FitnessGoalsState(State):
         if "steps" in goals:
             self.steps_goal = str(goals["steps"]["target_value"])
 
-    # Each of these four runs when its own row's Save button is clicked.
-    # db.upsert_goal() either creates the goal or overwrites the existing
-    # one for that goal_type - see the comment in db.py for how that works.
+    # Each of these four runs when its own row's Save button is clicked. db.add_goal() either creates the goal or 
+    # overwrites the existing  one for that goal_type - see the comment in db.py for how that works.
 
     def save_workout_duration_goal(self):
         self.message = ""
@@ -61,7 +60,7 @@ class FitnessGoalsState(State):
         if target <= 0:
             self.message = "Workout duration goal must be a positive number."
             return
-        db.upsert_goal(self.user_id, "workout_duration", target, None, date.today().isoformat(), None)
+        db.add_goal(self.user_id, "workout_duration", target, None, date.today().isoformat(), None)
         self.message = "Goals saved."
 
     def save_weight_goal(self):
@@ -77,7 +76,7 @@ class FitnessGoalsState(State):
         # The weight goal's "start_value" is the user's current weight when
         # the goal is set - used later to calculate % progress towards it.
         current_weight = db.get_latest_weight(self.user_id)
-        db.upsert_goal(
+        db.add_goal(
             self.user_id, "weight", target, current_weight, date.today().isoformat(), None
         )
         self.message = "Goals saved."
@@ -92,7 +91,7 @@ class FitnessGoalsState(State):
         if target <= 0:
             self.message = "Calories goal must be a positive number."
             return
-        db.upsert_goal(self.user_id, "calories", target, None, date.today().isoformat(), None)
+        db.add_goal(self.user_id, "calories", target, None, date.today().isoformat(), None)
         self.message = "Goals saved."
 
     def save_steps_goal(self):
@@ -105,5 +104,5 @@ class FitnessGoalsState(State):
         if target <= 0:
             self.message = "Steps goal must be a positive number."
             return
-        db.upsert_goal(self.user_id, "steps", target, None, date.today().isoformat(), None)
+        db.add_goal(self.user_id, "steps", target, None, date.today().isoformat(), None)
         self.message = "Goals saved."

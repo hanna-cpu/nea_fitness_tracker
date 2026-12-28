@@ -19,6 +19,9 @@ def login() -> rx.Component:
                     width="100%",
                 ),
             ),
+
+            # These are Reflex frontend component. they call backend methdos when anything chnages. for example when user types in email field,
+            # it calls set_login_email method from login_state.py and updates the value of login_email variable in backend.
             rx.input(
                 placeholder="Email",
                 type="email",
@@ -27,6 +30,9 @@ def login() -> rx.Component:
                 width="100%",
                 size="3",
             ),
+
+            # These are Reflex frontend component. they call backend methdos when anything chnages. for example when user types in password field,
+            # it calls set_login_password method from login_state.py and updates the value of login_password variable in backend.
             rx.input(
                 placeholder="Password",
                 type="password",  # masks the characters as dots
@@ -35,6 +41,9 @@ def login() -> rx.Component:
                 width="100%",
                 size="3",
             ),
+
+            # These are Reflex frontend component. they call backend methdos when anything chnages. for example when user clicks on login button,
+            # it calls handle_login method from login_state.py and checks if the email and password are correct. if they are correct, it redirects to home page otherwise it shows error message. 
             rx.button(
                 "Login",
                 on_click=LoginState.handle_login,
@@ -42,6 +51,7 @@ def login() -> rx.Component:
                 size="3",
                 color_scheme="violet",
             ),
+            # Here we show a link to the Register page for users who don't have an account yet. It's a horizontal stack of text and a link.
             rx.hstack(
                 rx.text("Don't have an account?", color="gray"),
                 rx.link("Sign Up", href="/register", color_scheme="violet", weight="bold"),
@@ -50,7 +60,7 @@ def login() -> rx.Component:
             spacing="4",
             width="24em",
             padding="2em",
-            background="var(--color-panel-solid)",  # solid card background, so it stands out from the gradient behind it
+            background="var(--color-panel-solid)",  
             border="1px solid var(--gray-6)",
             border_radius="var(--radius-4)",
         ),

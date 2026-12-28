@@ -10,6 +10,7 @@ from .nav_bar import nav_bar
 
 def account_settings() -> rx.Component:
     return rx.vstack(
+        # add the nav bar at the top of the page
         nav_bar(),
         rx.center(
             rx.vstack(

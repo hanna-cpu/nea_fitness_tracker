@@ -9,9 +9,7 @@ from .app_state import State
 
 
 class AccountSettingsState(State):
-    # One variable per editable field. height_cm is kept as a string (not a
-    # float) because that's what a text input naturally gives back - it only
-    # gets converted to a number in save(), right before it's needed.
+    # One variable per editable field. height_cm is kept as a string (not a float) then gets casted to a number in save(), right before it's needed.
     name: str = ""
     email: str = ""
     gender: str = ""
@@ -36,24 +34,23 @@ class AccountSettingsState(State):
         self.date_of_birth = value
 
     def load_user(self):
-        """Runs when the page loads - fetches the user's current details from
-        the database and fills in the form fields with them.
-        """
+        #Runs when the page loads - fetches the user's current details from  the database and fills in the form fields with them.
+        
         if self.user_id <= 0:
             return rx.redirect("/login")
         user = db.get_user(self.user_id)
         if user is None:
             return
-        # `or ""` turns a database NULL into an empty string, since text
-        # inputs can't display None.
+        
         self.name = user["name"] or ""
         self.email = user["email"] or ""
         self.gender = user["gender"] or ""
         self.height_cm = str(user["height_cm"]) if user["height_cm"] is not None else ""
         self.date_of_birth = user["date_of_birth"] or ""
 
+
     def save(self):
-        """Runs when the Save button is clicked."""
+        #Runs when the Save button is clicked.
         self.message = ""
         self.error = ""
         if not (self.name and self.email):
@@ -85,3 +82,5 @@ class AccountSettingsState(State):
             return
 
         self.message = "Saved."
+
+

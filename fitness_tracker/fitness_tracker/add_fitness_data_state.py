@@ -1,6 +1,9 @@
-"""Backend logic for the Add Fitness Data page (add_fitness_data_page.py) -
-four separate pop-up forms (Workout/Weight/Calories/Steps), each saving to
-its own table.
+"""Backend logic for the Add Fitness Data page (add_fitness_data_page.py) four separate pop-up forms
+ (Workout/Weight/Calories/Steps), each saving to its own table.
+
+ when the page is called from the browser, load_defaults() runs to pre-fill all four date fields with today's date.
+ Each dialog has its own save_*() function, which validates the input and calls the db module
+
 """
 
 from datetime import date
@@ -15,10 +18,9 @@ WORKOUT_TYPES = ["Running", "Cycling", "Swimming", "Weight Training", "Yoga", "O
 
 
 class AddFitnessDataState(State):
-    # Whether each of the four pop-up dialogs is currently open. Reflex
-    # controls the dialog with these, rather than letting the dialog manage
-    # its own open/closed state - that's what lets save_workout() etc. close
-    # the dialog automatically once saving succeeds.
+    # Whether each of the four pop-up dialogs is currently open. 
+    # 
+
     workout_dialog_open: bool = False
     weight_dialog_open: bool = False
     calories_dialog_open: bool = False
@@ -123,6 +125,7 @@ class AddFitnessDataState(State):
         self.workout_message = ""
         self.workout_dialog_open = False  # close the dialog on success
 
+
     def save_weight(self):
         """Runs when Save is clicked in the Weight dialog."""
         self.weight_message = ""
@@ -141,6 +144,7 @@ class AddFitnessDataState(State):
         self.weight_value = ""
         self.weight_message = ""
         self.weight_dialog_open = False
+
 
     def save_calories(self):
         """Runs when Save is clicked in the Calories dialog."""
@@ -167,6 +171,7 @@ class AddFitnessDataState(State):
         self.calories_burned = ""
         self.calories_message = ""
         self.calories_dialog_open = False
+
 
     def save_steps(self):
         """Runs when Save is clicked in the Steps dialog."""

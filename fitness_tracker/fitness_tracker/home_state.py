@@ -50,11 +50,10 @@ class HomeState(State):
         summary = db.get_progress_summary(self.user_id, today)
         current_weight = db.get_latest_weight(self.user_id) or 0
 
-        # Today's totals are real regardless of whether a goal has been set
-        # for that metric, so they're always read from the database here.
-        # Only the *target* (and, for weight, the starting point) depends on
-        # a Goal row actually existing - those stay at their default of 0
-        # until the user sets one, which is what makes a card show "x / 0".
+        # Today's totals are real regardless of whether a goal has been set for that metric, so they're always read from the database here.
+        # Only the *target* (and, for weight, the starting point) depends on a Goal row actually existing 
+        # those stay at their default of 0 until the user sets one
+
         self.steps_current = summary["steps_today"]
         self.workout_current = summary["workout_minutes_today"]
         self.calories_current = summary["calories_burned_today"]
@@ -73,9 +72,8 @@ class HomeState(State):
             self.weight_target = goals["weight"]["target_value"]
             self.weight_start = goals["weight"]["start_value"] or current_weight
 
-        # Build each chart's data by pulling raw rows from the database and
-        # reshaping them into the {"date": ..., <value>: ...} dicts the
-        # recharts components expect.
+        # Build each chart's data by pulling raw rows from the database and putting them into the date , value format
+        
         self.weight_series = [
             {"date": _short_date(row["date"]), "weight": row["weight_kg"]}
             for row in db.get_weight_series(self.user_id)
@@ -97,6 +95,4 @@ class HomeState(State):
             for row in db.get_daily_calories_series(self.user_id)
         ]
 
-        # Inherited from the shared State - checks for a "you haven't logged
-        # anything today" reminder and refreshes the nav bar's bell icon.
         self.refresh_notifications()

@@ -9,9 +9,9 @@ from .app_state import State
 
 
 class HistoryState(State):
-    # Each list holds one dict per table row, already formatted as strings
-    # ready to display - e.g. workout_history =
-    # [{"date": "2026-09-13", "workout_type": "Running", "duration": "30 min"}, ...]
+    # Each list holds one dict per table row, already formatted as strings ready to display -
+    #  e.g. workout_history = [{"date": "2026-09-13", "workout_type": "Running", "duration": "30 min"}, ...]
+
     workout_history: list[dict[str, str]] = []
     weight_history: list[dict[str, str]] = []
     calorie_history: list[dict[str, str]] = []
@@ -33,9 +33,9 @@ class HistoryState(State):
             for row in db.get_workout_history(self.user_id)
         ]
 
-        # The weight table also shows how much the weight changed since the
-        # entry before it. The rows come back newest-first, so the "previous"
-        # entry (the older weigh-in) is the next one along in the list.
+        # The weight table also shows how much the weight changed since the entry before it. The rows come back newest-first, 
+        # so the "previous" entry (the older weigh-in) is the next one along in the list.
+
         weight_rows = db.get_weight_history(self.user_id)
         weight_list = []
         for position in range(len(weight_rows)):
@@ -68,8 +68,8 @@ class HistoryState(State):
             for row in db.get_calorie_history(self.user_id)
         ]
 
-        # The steps table also shows the user's current daily step goal
-        # alongside each entry, for quick comparison.
+        # The steps table also shows the user's current daily step goal alongside each entry, for quick comparison.
+        
         goals = db.get_goals(self.user_id)
         steps_goal = str(int(goals["steps"]["target_value"])) if "steps" in goals else "-"
         self.step_history = [
